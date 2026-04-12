@@ -498,4 +498,4 @@ Using this code, we obtained an app that worked as required.
 
 
 # Conclusion
-Over all, we were able to use LLM AI to obtain an end result of a functional Streamlit app that would use the previous two functions to create an interactive map where the user can select different water parameters to observe. 
+Over all, we were able to use LLM AI to obtain an end result of a functional Streamlit app. After using the AI to generate python functions that could access these datasets to read the needed equipment, we were able to use it to generate the code that would create an interactive map where the user can select different water parameters to observe. 
