@@ -300,48 +300,197 @@ plt.show()
 plot_water_quality( "narrowresult.csv", # File name (must match uploaded file) "Dissolved oxygen (DO)", # First characteristic "Temperature, water" # Second characteristic )
 ```
 
+Next, our goal was to use AI to generate the code for a Streamlit app that would use the previous two functions to create an interactive map where a user could input 2 water parameters and a range and receive a graph and map representation of sites meeting those parameters. Here are the prompts used:
 
 
 | |Prompt Attempt |
 |--- |--- |
-| Goal |  |
-| Model|  |
-| Prompt |  |
+| Goal | Get a baseline code for the Streamlit app |
+| Model| GPT-5-mini |
+| Prompt | n this section your goal is to develop a Streamlit app that allows the user to upload both
+databases used in Part 1 and 2, to search for a characteristic in the databases. Once a
+characteristic has been selected you should be able to define the range of values and dates that
+you want to show. After modifying the ranges, update the map showing the location of the
+stations with the characteristic within that range and measured during the time frame. It should
+also show you a trend over time of the contaminant in all the stations shown. Link the datapoints in the graph with lines. Give me code to complete this task that I can use on a streamlit app. |
 
 
 | |Prompt Attempt |
 |--- |--- |
-| Goal |  |
-| Model|  |
-| Prompt |  |
+| Goal | Resolve this error message |
+| Model| GPT-5-mini |
+| Prompt | I got this error:ValueError: NaTType does not support timetuple and RangeError: values={[NaN,NaN]} needs to be sorted when allowOverlap={false} |
 
 
 | |Prompt Attempt |
 |--- |--- |
-| Goal |  |
-| Model|  |
-| Prompt |  |
+| Goal | The graph that was displayed looked wrong, resolve that. |
+| Model| GPT-5-mini |
+| Prompt | why does the graph look so incorrect. it displays multiple values for the same location at the same time |
 
 
 | |Prompt Attempt |
 |--- |--- |
-| Goal |  |
-| Model|  |
-| Prompt |  |
+| Goal | Label axes and make the picker list alphabetical |
+| Model| GPT-5-mini |
+| Prompt | OK awesome thats so good! Can you change it to have axes labeled and make the selection for characteristics categorized alphabetically? Give me the code all in one again. Thanks! |
 
+Here is the finished app code that gave a working app:
 
-| |Prompt Attempt |
-|--- |--- |
-| Goal |  |
-| Model|  |
-| Prompt |  |
+```python
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+import folium
+from streamlit_folium import st_folium
+# -----------------------------
+# App Title
+# -----------------------------
+st.title("Water Quality Analysis Dashboard")
 
+# -----------------------------
+# Upload Files
+# -----------------------------
+st.sidebar.header("Upload Data")
 
-| |Prompt Attempt |
-|--- |--- |
-| Goal |  |
-| Model|  |
-| Prompt |  |
+file1 = st.sidebar.file_uploader("Upload Database (Part 1)", type=["csv"])
+file2 = st.sidebar.file_uploader("Upload Database (Part 2)", type=["csv"])
+
+# -----------------------------
+# Load Data
+# -----------------------------
+def load_data(file):
+df = pd.read_csv(file)
+if 'ActivityStartDate' in df.columns:
+df['ActivityStartDate'] = pd.to_datetime(df['ActivityStartDate'], errors='coerce')
+if 'ResultMeasureValue' in df.columns:
+df['ResultMeasureValue'] = pd.to_numeric(df['ResultMeasureValue'], errors='coerce')
+return df
+
+if file1 and file2:
+df1 = load_data(file1)
+df2 = load_data(file2)
+
+# Merge datasets on MonitoringLocationIdentifier
+# Determine which file is which based on column names
+if 'CharacteristicName' in df1.columns:
+# df1 is narrowresult, df2 is station
+df = df1.merge(df2, on='MonitoringLocationIdentifier', how='left')
+else:
+# df1 is station, df2 is narrowresult
+df = df2.merge(df1, on='MonitoringLocationIdentifier', how='left')
+
+# -----------------------------
+# Sidebar Filters
+# -----------------------------
+st.sidebar.header("Filters")
+
+# Select characteristic
+characteristics = df['CharacteristicName'].dropna().unique()
+selected_char = st.sidebar.selectbox("Select Characteristic", characteristics)
+
+# Filter by characteristic
+df_filtered = df[df['CharacteristicName'] == selected_char]
+
+# Value range filter
+min_val = float(df_filtered['ResultMeasureValue'].min())
+max_val = float(df_filtered['ResultMeasureValue'].max())
+
+value_range = st.sidebar.slider(
+"Select Value Range",
+min_val,
+max_val,
+(min_val, max_val)
+)
+
+df_filtered = df_filtered[
+(df_filtered['ResultMeasureValue'] >= value_range[0]) &
+(df_filtered['ResultMeasureValue'] <= value_range[1])
+]
+
+# Date range filter
+min_date = df_filtered['ActivityStartDate'].min()
+max_date = df_filtered['ActivityStartDate'].max()
+
+date_range = st.sidebar.date_input(
+"Select Date Range",
+[min_date, max_date]
+)
+
+if len(date_range) == 2:
+df_filtered = df_filtered[
+(df_filtered['ActivityStartDate'] >= pd.to_datetime(date_range[0])) &
+(df_filtered['ActivityStartDate'] <= pd.to_datetime(date_range[1]))
+]
+
+# -----------------------------
+# Map
+# -----------------------------
+st.subheader("Station Locations")
+
+if not df_filtered.empty:
+# Remove rows with missing coordinates
+df_map = df_filtered.dropna(subset=['LatitudeMeasure', 'LongitudeMeasure'])
+if not df_map.empty:
+center_lat = df_map['LatitudeMeasure'].mean()
+center_lon = df_map['LongitudeMeasure'].mean()
+
+m = folium.Map(location=[center_lat, center_lon], zoom_start=6)
+
+for _, row in df_map.iterrows():
+folium.Marker(
+location=[row['LatitudeMeasure'], row['LongitudeMeasure']],
+popup=row['MonitoringLocationIdentifier']
+).add_to(m)
+
+st_folium(m, width=700, height=500)
+else:
+st.warning("No valid location data for the selected filters.")
+
+else:
+st.warning("No data matches the selected filters.")
+
+# -----------------------------
+# Trend Plot
+# -----------------------------
+st.subheader("Trend Over Time")
+
+if not df_filtered.empty:
+# Remove rows with missing or non-numeric values and exclude zeros
+df_trend = df_filtered.dropna(subset=['ActivityStartDate', 'ResultMeasureValue'])
+df_trend = df_trend[df_trend['ResultMeasureValue'] != 0]
+# Remove duplicate entries for same location on same date (keep first)
+df_trend = df_trend.drop_duplicates(subset=['ActivityStartDate', 'MonitoringLocationIdentifier'], keep='first')
+# Sort by date for chronological plotting
+df_trend = df_trend.sort_values('ActivityStartDate')
+
+if not df_trend.empty:
+fig = px.line(
+df_trend,
+x="ActivityStartDate",
+y="ResultMeasureValue",
+color="MonitoringLocationIdentifier",
+title=f"{selected_char} Over Time",
+markers=True,
+labels={
+"ActivityStartDate": "Date",
+"ResultMeasureValue": "Value",
+"MonitoringLocationIdentifier": "Site"
+}
+)
+# Linear connections with y-axis starting at -30
+fig.update_traces(mode='lines+markers', line=dict(shape='linear'))
+fig.update_yaxes(range=[-30, None])
+
+st.plotly_chart(fig, use_container_width=True)
+else:
+st.warning("No valid numeric data for the selected filters.")
+
+else:
+st.info("Please upload both datasets to begin.")
+```
+
+Using this code, we obtained an app that worked as required. 
 
 # Discussion
 
