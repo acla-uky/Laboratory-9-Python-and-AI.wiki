@@ -3,6 +3,7 @@ By: Ada Lasley and Allison Lundy
 Submitted 
 # Introduction
 
+In this lab, our goal was to see how LLM AI can be used to create code for a specific purpose. Given two water quality databases, our end goal in this lab was to create an interactive map where a user can select two water quality parameters and the Streamlit app will spit out a graph showing the parameters at the location over time and edit the map to show the locations where these parameters are met. In order to do this using AI, we first had to instruct it to create functions that allowed the code to read the necessary information from these databases and then give it the information it needed to write the Streamlit app code. 
 
 # Methods/Tests
 
