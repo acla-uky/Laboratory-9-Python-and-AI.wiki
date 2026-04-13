@@ -308,12 +308,7 @@ Next, our goal was to use AI to generate the code for a Streamlit app that would
 |--- |--- |
 | Goal | Get a baseline code for the Streamlit app |
 | Model| GPT-5-mini |
-| Prompt | n this section your goal is to develop a Streamlit app that allows the user to upload both
-databases used in Part 1 and 2, to search for a characteristic in the databases. Once a
-characteristic has been selected you should be able to define the range of values and dates that
-you want to show. After modifying the ranges, update the map showing the location of the
-stations with the characteristic within that range and measured during the time frame. It should
-also show you a trend over time of the contaminant in all the stations shown. Link the datapoints in the graph with lines. Give me code to complete this task that I can use on a streamlit app. |
+| Prompt | n this section your goal is to develop a Streamlit app that allows the user to upload both databases used in Part 1 and 2, to search for a characteristic in the databases. Once a characteristic has been selected you should be able to define the range of values and dates that you want to show. After modifying the ranges, update the map showing the location of the stations with the characteristic within that range and measured during the time frame. It should also show you a trend over time of the contaminant in all the stations shown. Link the datapoints in the graph with lines. Give me code to complete this task that I can use on a streamlit app. |
 
 
 | |Prompt Attempt |
