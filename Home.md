@@ -494,8 +494,9 @@ st.info("Please upload both datasets to begin.")
 Using this code, we obtained an app that worked as required. 
 
 # Discussion
+This lab had one of the most intriguing processes of the semester to us. One of us had no experience with LLM AI and the other had an average amount. There was a lot of conversation on how to properly prompt a model to give us the output we need, some of which came from this background difference. Terminology and directness were the two most obvious aspects we had to remind ourselves of through the lab. Technical terminology and very non technical terminology got us very different outputs. Throughout the prompts this language change can be seen. It also changed heavily with frustration. The more that the LLM did not output what was expected, the shorter tone we adopted. We also discussed the fact that some of the LLMs we used had already been used on the computer, so it could have been more "trained" to certain tones of shortness/informal terminology.  
 
-
+All in all, this lab was exceptionally interesting, and we feel it's content will be beyond beneficial to our future coding endeavors. Whether we see it in our semester project or careers in general, we know that AI is only continuing to grow!
 
 # Conclusion
 Over all, we were able to use LLM AI to obtain an end result of a functional Streamlit app. After using the AI to generate python functions that could access these datasets to read the needed equipment, we were able to use it to generate the code that would create an interactive map where the user can select different water parameters to observe. 
